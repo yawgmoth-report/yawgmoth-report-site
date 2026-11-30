@@ -21,6 +21,11 @@
   weight = 20
 
 [[main]]
+  name = "Random list"
+  pageRef = "random-list"
+  weight = 25
+
+[[main]]
   name = "Current 75"
   pageRef = "current-75"
   weight = 30

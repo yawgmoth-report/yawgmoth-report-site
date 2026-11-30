@@ -1,0 +1,4 @@
+{{ if .HasShortcode "random-list" }}
+  {{ $css := resources.Get "css/random-list.css" | minify | fingerprint "sha256" }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{ end }}

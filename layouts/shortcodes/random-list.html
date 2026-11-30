@@ -1,0 +1,69 @@
+{{- $decks := slice -}}
+{{- /* Prefer the decklist archive; weekly reports fill any gaps. Rendering each
+     page first makes its shortcode Store values determinate. No copied data file. */ -}}
+{{- range slice "decklists" "weekly" -}}
+  {{- range (where site.RegularPages "Section" .).ByDate.Reverse -}}
+    {{- if .HasShortcode "deck-card" -}}
+      {{- $noop := .Content -}}
+      {{- range .Store.GetSortedMapValues "decklists" -}}
+        {{- $decks = $decks | append . -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $archive := resources.FromString "data/weekly-decklists.json" ($decks | jsonify) | fingerprint "sha256" -}}
+
+<div class="yr-random" data-random-list data-archive-url="{{ $archive.RelPermalink }}">
+  <form class="yr-random-form" aria-label="Filter the decklist archive">
+    <fieldset>
+      <legend>Choose your pool <span>All filters are optional</span></legend>
+      <div class="yr-random-dates">
+        <label for="random-from">From
+          <input id="random-from" name="from" type="date" aria-describedby="random-date-help">
+        </label>
+        <label for="random-to">Through
+          <input id="random-to" name="to" type="date" aria-describedby="random-date-help">
+        </label>
+      </div>
+      <p id="random-date-help" class="yr-random-hint">Event dates, including both endpoints. Leave either date blank for no limit.</p>
+      <label for="random-event">Event type
+        <span class="yr-random-select">
+          <select id="random-event" name="eventType">
+            <option value="all">All events</option>
+            <option value="league">League 5–0</option>
+            <option value="challenge">Challenge</option>
+            <option value="other">Other events</option>
+          </select>
+        </span>
+      </label>
+      <p class="yr-random-hint">Other events include paper tournaments, RCQs, and Showcase events.</p>
+    </fieldset>
+    <p class="yr-random-error" data-error role="alert" hidden></p>
+    <p class="yr-random-count" data-count role="status" aria-live="polite">Loading the weekly archive…</p>
+    <div class="yr-random-actions">
+      <button class="yr-button yr-button-primary" type="submit" data-pick disabled>Pick a random list</button>
+      <button class="yr-button" type="button" data-reset>Clear filters</button>
+    </div>
+  </form>
+
+  <section class="yr-random-result" data-result aria-label="Your random decklist" aria-live="polite" aria-atomic="true" hidden>
+    <p class="yr-random-kicker">Your next list</p>
+    <h2 data-title></h2>
+    <p class="yr-random-variant" data-variant></p>
+    <dl class="yr-random-details">
+      <div><dt>Event</dt><dd data-event></dd></div>
+      <div><dt>Date</dt><dd data-date></dd></div>
+      <div><dt>Result</dt><dd data-finish></dd></div>
+    </dl>
+    <p data-notes></p>
+    <div class="yr-random-actions">
+      <a class="yr-button yr-button-primary" data-source target="_blank" rel="noopener noreferrer">Open decklist</a>
+      <a class="yr-random-report" data-report>Read the original post</a>
+    </div>
+    <p class="yr-random-hint" data-source-label></p>
+  </section>
+
+  <p class="yr-random-footnote">Draws include the builds featured in the weekly posts, including hybrids. Repeated entries count once; entries without a source link are left out.</p>
+  <noscript><p>This picker needs JavaScript. You can still <a href="{{ "decklists/" | relURL }}">browse the weekly decklists</a>.</p></noscript>
+</div>
+<script type="module" src="{{ "js/random-list.js" | relURL }}"></script>

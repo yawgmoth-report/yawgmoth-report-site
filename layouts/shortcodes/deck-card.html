@@ -1,7 +1,17 @@
 {{ $url := .Get "url" }}
 {{ $source := .Get "source" | default "View source decklist" }}
+{{ $id := printf "deck-%d" .Ordinal }}
+{{/* Reuse Hugo's parsed shortcode parameters in the random-list archive. */}}
+{{ .Page.Store.SetInMap "decklists" $id (dict
+  "title" (.Get "title") "variant" (.Get "variant")
+  "event" (.Get "event") "date" (.Get "date") "result" (.Get "result")
+  "url" $url "source" $source "notes" (.Get "notes")
+  "eventDate" (.Get "eventDate") "eventType" (.Get "eventType")
+  "reportDate" (.Page.Date.Format "2006-01-02")
+  "reportTitle" .Page.Title "reportUrl" (printf "%s#%s" .Page.RelPermalink $id)
+) }}
 
-<div class="yr-deck-card">
+<div class="yr-deck-card" id="{{ $id }}">
   <div class="yr-deck-card-header">
     <strong>{{ .Get "title" }}</strong>
     <span>{{ .Get "variant" }}</span>
