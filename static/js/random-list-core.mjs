@@ -75,9 +75,11 @@ export function prepareDecks(entries) {
   return decks;
 }
 
-export function filterDecks(decks, { from = "", to = "", eventType = "all" } = {}) {
+export function filterDecks(decks, { from = "", to = "", eventType = "all", pilot = "" } = {}) {
   if (from && to && from > to) return [];
+  const pilotQuery = normalize(pilot);
   return decks.filter(deck =>
+    (!pilotQuery || normalize(deck.title).includes(pilotQuery)) &&
     (eventType === "all" || deck.eventType === eventType) &&
     (!from || (deck.dateISO && deck.dateISO >= from)) &&
     (!to || (deck.dateISO && deck.dateISO <= to))

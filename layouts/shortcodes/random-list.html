@@ -17,6 +17,11 @@
   <form class="yr-random-form" aria-label="Filter the decklist archive">
     <fieldset>
       <legend>Choose your pool <span>All filters are optional</span></legend>
+      <label for="random-pilot">Pilot
+        <input id="random-pilot" name="pilot" type="search" list="random-pilots" placeholder="e.g. Xerk or NickBolas90" autocomplete="off" spellcheck="false" aria-describedby="random-pilot-help">
+      </label>
+      <datalist id="random-pilots"></datalist>
+      <p id="random-pilot-help" class="yr-random-hint">Type all or part of a pilot's name, or choose a suggestion. Leave blank for all pilots.</p>
       <div class="yr-random-dates">
         <label for="random-from">From
           <input id="random-from" name="from" type="date" aria-describedby="random-date-help">
@@ -66,4 +71,4 @@
   <p class="yr-random-footnote">Draws include the builds featured in the weekly posts, including hybrids. Repeated entries count once; entries without a source link are left out.</p>
   <noscript><p>This picker needs JavaScript. You can still <a href="{{ "decklists/" | relURL }}">browse the weekly decklists</a>.</p></noscript>
 </div>
-<script type="module" src="{{ "js/random-list.js" | relURL }}"></script>
+<script type="module" src="{{ "js/random-list.js" | relURL }}?v=pilot-search-1"></script>

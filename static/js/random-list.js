@@ -1,4 +1,4 @@
-import { prepareDecks, filterDecks, pickDeck } from "./random-list-core.mjs";
+import { prepareDecks, filterDecks, pickDeck } from "./random-list-core.mjs?v=pilot-search-1";
 
 const root = document.querySelector("[data-random-list]");
 if (root) {
@@ -6,6 +6,8 @@ if (root) {
   const from = form.elements.from;
   const to = form.elements.to;
   const eventType = form.elements.eventType;
+  const pilot = form.elements.pilot;
+  const pilotSuggestions = root.querySelector("#random-pilots");
   const count = root.querySelector("[data-count]");
   const error = root.querySelector("[data-error]");
   const button = root.querySelector("[data-pick]");
@@ -22,14 +24,14 @@ if (root) {
     to.setAttribute("aria-invalid", String(Boolean(invalid)));
     error.textContent = invalid ? "Choose a start date on or before the end date." : "";
     error.hidden = !invalid;
-    pool = filterDecks(decks, { from: from.value, to: to.value, eventType: eventType.value });
+    pool = filterDecks(decks, { from: from.value, to: to.value, eventType: eventType.value, pilot: pilot.value });
     button.disabled = !pool.length || Boolean(invalid);
     result.hidden = true;
     previousId = "";
     button.textContent = "Pick a random list";
     if (invalid) count.textContent = "Update the date range to draw a list.";
     else if (!decks.length) count.textContent = "There are no linked decklists in the archive yet.";
-    else if (!pool.length) count.textContent = "No lists match these filters. Try a wider date range or another event type.";
+    else if (!pool.length) count.textContent = "No lists match these filters. Try another pilot, a wider date range, or a different event type.";
     else count.textContent = `${pool.length} ${pool.length === 1 ? "list matches" : "lists match"} · ${decks.length} in the archive`;
   }
 
@@ -65,6 +67,13 @@ if (root) {
       const entries = await response.json();
       if (!Array.isArray(entries)) throw new Error("Invalid archive");
       decks = prepareDecks(entries);
+      const pilots = [...new Set(decks.map(deck => String(deck.title || "").trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+      pilotSuggestions.replaceChildren(...pilots.map(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        return option;
+      }));
       state = "ready";
       updateFilters();
     } catch {
